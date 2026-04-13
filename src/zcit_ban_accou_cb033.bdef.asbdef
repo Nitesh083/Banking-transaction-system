@@ -1,0 +1,57 @@
+unmanaged implementation in class zbp_cit_ban_accou_cb033 unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZCIT_BAN_ACCOU_CB033 alias Account
+draft table zbank_acc_d
+lock master
+total etag LastChangedAt
+authorization master ( instance )
+etag master LastChangedAt
+{
+  create;
+  update;
+  delete;
+  association _Transactions { create; with draft; }
+
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft action Resume;
+  draft determine action Prepare;
+
+  field ( readonly, numbering : managed ) AccountId;
+  field ( readonly ) Balance, CreatedAt, LastChangedAt;
+
+  mapping for ZCIT_B_ACC_033 control zbank_acc_x
+  {
+    AccountId = account_id;
+    CustomerName = customer_name;
+    AccountType = account_type;
+    Balance = balance;
+    Currency = currency;
+    AccountStatus = account_status;
+  }
+}
+
+define behavior for ZCIT_BAN_TRANSA_CB033 alias Transaction
+draft table zbank_txn_d
+lock dependent by _Account
+authorization dependent by _Account
+{
+  update;
+  delete;
+  field ( readonly ) AccountId;
+  field ( readonly, numbering : managed ) TxnId;
+  association _Account { with draft; }
+
+  mapping for ZCIT_B_TXN_033 control zbank_txn_x
+  {
+    TxnId = txn_id;
+    AccountId = account_id;
+    TxnType = txn_type;
+    Amount = amount;
+    Currency = currency;
+    TxnDate = txn_date;
+  }
+}

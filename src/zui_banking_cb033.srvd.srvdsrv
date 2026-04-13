@@ -1,0 +1,5 @@
+@EndUserText.label: 'Service Definition for Banking System'
+define service ZUI_BANKING_CB033 {
+  expose ZC_CIT_BAN_ACC_CB033 as Account;
+  expose ZC_CIT_BAN_TXN_CB033 as Transaction;
+}
